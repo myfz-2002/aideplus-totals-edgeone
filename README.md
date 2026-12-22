@@ -90,7 +90,7 @@ stop       标记离线
 custom     自定义事件，写入 events 表
 ```
 
-支持 `events` 数组批量上报。最新版本从 `https://aide.eu.org/` 页面中的 GitHub release 链接解析，缓存 300 秒。
+支持 `events` 数组批量上报。最新版本直接从 GitHub API `https://api.github.com/repos/AndroidIDE-CN/AIDE-Plus/releases/latest` 获取，GitHub API 不可用时读取 GitHub Releases Atom，缓存 300 秒；不请求 `aide.eu.org`，避免域名回环。
 
 `start / heartbeat / stop` 只返回 `{ ok: true }`，不返回趋势数据；只有 `stats` 返回指标，减少请求和响应开销。
 
@@ -169,7 +169,7 @@ AIDE+ download page and encrypted statistics backend for EdgeOne Pages Cloud Fun
 ### Notes
 - KV storage is only available to Edge Functions; this project uses Node Functions and PostgreSQL.
 - The dashboard shows four cards: devices, today's DAU, concurrent launches, total launches, plus a DAU/launch trend chart.
-- The latest version is read from GitHub release links on `https://aide.eu.org/` and cached for 300 seconds.
+- The latest version is fetched directly from the GitHub API (`/repos/AndroidIDE-CN/AIDE-Plus/releases/latest`), with GitHub Releases Atom as fallback, and cached for 300 seconds. It does not request `aide.eu.org`.
 
 ## 日本語
 
@@ -190,5 +190,5 @@ EdgeOne Pages Cloud Functions 向けの AIDE+ ダウンロードページおよ�
 ### 注意
 - KV ストレージは Edge Functions でのみ利用可能です。このプロジェクトは Node Functions と PostgreSQL を使用します。
 - ダッシュボードはデバイス数、今日の DAU、同時起動、累計起動の4項目と、DAU／起動回数の推移グラフを表示します。
-- 最新バージョンは `https://aide.eu.org/` のページ内にある GitHub リリースリンクから取得し、300 秒間キャッシュします。
+- 最新バージョンは GitHub API（`/repos/AndroidIDE-CN/AIDE-Plus/releases/latest`）から直接取得し、予備として GitHub Releases Atom を使用します。300 秒間キャッシュし、`aide.eu.org` にはアクセスしません。
 

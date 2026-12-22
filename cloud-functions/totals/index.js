@@ -236,36 +236,20 @@ async function getLatestVersion(p, context) {
     }
   } catch (_) {}
 
-  const source = e.LATEST_VERSION_SOURCE || 'https://aide.eu.org/';
-  const html = await fetchText(source);
+  // 直接从 GitHub 取最新 Release，不再请求 aide.eu.org，避免回环或依赖自定义域名
+  const repo = (e.LATEST_VERSION_REPO || 'AndroidIDE-CN/AIDE-Plus').replace(/^\/+|\/+$/g, '');
   let tag = '';
-  let repo = '';
-
-  // 优先从 aide.eu.org 页面代码里的 GitHub release 链接取版本
-  let m = html.match(/https?:\/\/github\.com\/([^/"\s<>]+\/[^/"\s<>]+)\/releases\/tag\/([0-9][0-9A-Za-z._-]*)/i);
-  if (m) { repo = m[1]; tag = m[2]; }
-
-  if (!tag) {
-    m = html.match(/https?:\/\/github\.com\/([^/"\s<>]+\/[^/"\s<>]+)\/releases\/download\/([0-9][0-9A-Za-z._-]*)\//i);
-    if (m) { repo = m[1]; tag = m[2]; }
-  }
-
-  if (!repo) {
-    m = html.match(/https?:\/\/github\.com\/([^/"\s<>]+\/[^/"\s<>]+)\/releases/i);
-    if (m) repo = m[1];
-  }
-
-  if (!tag && repo) {
-    const api = await fetchText('https://api.github.com/repos/' + repo + '/releases/latest');
-    try {
-      const j = JSON.parse(api);
-      if (j && j.tag_name) tag = String(j.tag_name);
-    } catch (_) {}
-  }
+  const api = await fetchText('https://api.github.com/repos/' + repo + '/releases/latest');
+  try {
+    const j = JSON.parse(api);
+    if (j && j.tag_name) tag = String(j.tag_name);
+  } catch (_) {}
 
   if (!tag) {
-    m = html.match(/版本\s*<b>\s*([0-9][0-9A-Za-z._-]*)\s*<\/b>/);
-    if (m) tag = m[1];
+    // GitHub API 限流时的源站备用：直接读取 GitHub Releases Atom
+    const atom = await fetchText('https://github.com/' + repo + '/releases.atom');
+    const am = atom.match(/releases\/tag\/([0-9][0-9A-Za-z._-]*)/i);
+    if (am) tag = am[1];
   }
 
   if (tag && /^[0-9][0-9A-Za-z._-]*$/.test(tag)) {
