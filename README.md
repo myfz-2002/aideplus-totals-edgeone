@@ -150,4 +150,45 @@ DeviceStatsClient.startHeartbeat(mContext, uniqueId, 120000);
 - 首页继续使用原来的静态 `index.html`
 - 后台路径统一为 `/totals`
 
+## English
+
+### Overview
+AIDE+ download page and encrypted statistics backend for EdgeOne Pages Cloud Functions. The static `index.html` is served at `/`; the Node function handles `/totals`. Statistics are stored in PostgreSQL.
+
+### Deploy
+1. Import this repository into EdgeOne Pages, or upload the folder.
+2. Set the project environment variables:
+   ```text
+   DATABASE_URL=postgresql://user:password@host:5432/dbname?sslmode=require
+   APP_KEY_B64=REPLACE_WITH_32_BYTE_BASE64_KEY
+   ```
+   Optional: `ONLINE_WINDOW=300`, `TREND_DAYS=14`.
+3. If you use direct upload, run `npm install --omit=dev` locally and include `node_modules` in the uploaded folder. EdgeOne direct upload does not run `npm install`.
+4. Open `/totals` to view the dashboard. Submit stats by POSTing AES-256-CBC + HMAC-SHA256 form data to `/totals`.
+
+### Notes
+- KV storage is only available to Edge Functions; this project uses Node Functions and PostgreSQL.
+- The dashboard shows four cards: devices, today's DAU, concurrent launches, total launches, plus a DAU/launch trend chart.
+- The latest version is read from GitHub release links on `https://aide.eu.org/` and cached for 300 seconds.
+
+## 日本語
+
+### 概要
+EdgeOne Pages Cloud Functions 向けの AIDE+ ダウンロードページおよび暗号化統計バックエンドです。静的ファイル `index.html` は `/`、Node 関数は `/totals` で動作し、統計は PostgreSQL に保存します。
+
+### デプロイ
+1. このリポジトリを EdgeOne Pages にインポートするか、フォルダーをアップロードします。
+2. プロジェクトの環境変数を設定します：
+   ```text
+   DATABASE_URL=postgresql://user:password@host:5432/dbname?sslmode=require
+   APP_KEY_B64=REPLACE_WITH_32_BYTE_BASE64_KEY
+   ```
+   任意：`ONLINE_WINDOW=300`、`TREND_DAYS=14`。
+3. 直接アップロードを使う場合は、ローカルで `npm install --omit=dev` を実行し、`node_modules` もアップロードしてください。EdgeOne の直接アップロードでは `npm install` は実行されません。
+4. `/totals` を開くと管理画面が表示されます。統計送信は `/totals` に AES-256-CBC + HMAC-SHA256 のフォームデータを POST します。
+
+### 注意
+- KV ストレージは Edge Functions でのみ利用可能です。このプロジェクトは Node Functions と PostgreSQL を使用します。
+- ダッシュボードはデバイス数、今日の DAU、同時起動、累計起動の4項目と、DAU／起動回数の推移グラフを表示します。
+- 最新バージョンは `https://aide.eu.org/` のページ内にある GitHub リリースリンクから取得し、300 秒間キャッシュします。
 
