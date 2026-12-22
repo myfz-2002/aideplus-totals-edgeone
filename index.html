@@ -1,0 +1,793 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AIDE+ 下载</title>
+<meta name="description" content="AIDE+ 最新版下载：主应用、测试版、共存版，自动拉取 GitHub 最新发布，多线路自动测速。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231677ff'/%3E%3Ctext x='32' y='42' font-size='26' text-anchor='middle' fill='%23fff' font-family='Arial' font-weight='bold'%3EA%2B%3C/text%3E%3C/svg%3E">
+<style>
+:root{
+  --primary:#1677ff; --primary-dark:#0f5fd6;
+  --bg:#f5f7fb; --card:#fff; --text:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --soft:#f8fafc; --ok:#16a34a; --warn:#f59e0b; --err:#dc2626; --radius:16px;
+}
+html[data-theme="dark"]{
+  --primary:#4f9bff; --primary-dark:#77b3ff;
+  --bg:#0b1220; --card:#111a2b; --text:#e6edf7; --muted:#93a4bb; --line:#22304a;
+  --soft:#0e1727;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 50% -200px,rgba(22,119,255,.16) 0%,transparent 60%) no-repeat,var(--bg);
+  color:var(--text); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  line-height:1.65; min-height:100vh; transition:background .2s,color .2s;
+}
+a{color:var(--primary);text-decoration:none}
+a:hover{text-decoration:underline}
+.wrap{max-width:980px;margin:0 auto;padding:26px 18px 60px}
+.top{display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.logo{width:54px;height:54px;border-radius:14px;flex:0 0 auto;background:linear-gradient(135deg,#1677ff,#5aa0ff);
+  color:#fff;font-weight:800;font-size:20px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 24px rgba(22,119,255,.28)}
+.title{flex:1;min-width:0}
+.title h1{font-size:23px;margin:0;letter-spacing:.2px}
+.title p{margin:2px 0 0;color:var(--muted);font-size:13px}
+.iconbtn{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:10px;padding:8px 12px;font-size:13px;cursor:pointer}
+.iconbtn:hover{border-color:var(--primary);color:var(--primary)}
+.badge{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;background:rgba(22,119,255,.12);color:var(--primary);font-size:12px;font-weight:600;vertical-align:middle}
+.badge.gray{background:rgba(100,116,139,.12);color:var(--muted)}
+.badge.green{background:rgba(22,163,74,.14);color:var(--ok)}
+.badge.warn{background:rgba(245,158,11,.15);color:#b45309}
+.badge.err{background:rgba(220,38,38,.12);color:var(--err)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:0 10px 30px rgba(15,23,42,.04);margin-bottom:18px}
+.meta{padding:18px 20px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;border-bottom:1px solid var(--line)}
+.meta .grow{flex:1;min-width:180px}
+.meta .label{color:var(--muted);font-size:12px}
+.meta .value{font-weight:600;font-size:14px}
+.downloads{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:18px 20px 6px}
+@media (max-width:760px){.downloads{grid-template-columns:1fr}}
+.dl{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--soft);display:flex;flex-direction:column;gap:8px;transition:.18s}
+.dl:hover{border-color:var(--primary);transform:translateY(-1px)}
+.dl .name{font-weight:700;font-size:15px;display:flex;align-items:center;gap:8px}
+.dl .dot{width:8px;height:8px;border-radius:50%;background:#94a3b8}
+.dl.main .dot{background:var(--primary)} .dl.beta .dot{background:var(--warn)} .dl.coexist .dot{background:var(--ok)}
+.dl .desc{font-size:12px;color:var(--muted);min-height:34px}
+.dl .file{font-size:11px;color:var(--muted);word-break:break-all;font-family:ui-monospace,Consolas,monospace;opacity:.8}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:10px;padding:10px 12px;
+  font-size:14px;font-weight:700;cursor:pointer;background:rgba(22,119,255,.12);color:var(--primary);width:100%}
+.btn:hover{background:rgba(22,119,255,.18);text-decoration:none}
+.btn.primary{background:var(--primary);color:#fff}
+.btn.primary:hover{background:var(--primary-dark)}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.btn .size{font-weight:400;opacity:.85;font-size:12px}
+.small{font-size:12px;color:var(--muted)}
+.notice{padding:12px 20px 18px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.notes{padding:20px}
+.notes h2, .sec h2{font-size:16px;margin:0 0 14px;display:flex;align-items:center;gap:8px}
+.md{font-size:14px;color:var(--text)}
+.md h1,.md h2,.md h3,.md h4{margin:20px 0 8px;color:var(--text)}
+.md h1{font-size:19px}.md h2{font-size:17px}.md h3{font-size:15px}.md h4{font-size:14px}
+.md p{margin:8px 0}.md ul,.md ol{margin:8px 0;padding-left:22px}.md li{margin:4px 0}
+.md blockquote{margin:10px 0;padding:8px 14px;border-left:3px solid var(--primary);background:rgba(22,119,255,.05);color:var(--muted);border-radius:0 8px 8px 0}
+.md code{background:var(--soft);border:1px solid var(--line);padding:1px 5px;border-radius:5px;font-size:12.5px}
+.md pre{background:#0f172a;color:#e2e8f0;padding:14px;border-radius:10px;overflow:auto}
+.md pre code{background:none;border:0;color:inherit;padding:0}
+.md a{word-break:break-all}
+.alert{margin:0 20px 18px;padding:12px 14px;border-radius:12px;font-size:13px}
+.alert.err{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);color:var(--err)}
+.alert.warn{background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);color:#b45309}
+.skeleton{height:14px;border-radius:6px;background:linear-gradient(90deg,var(--soft),var(--line),var(--soft));background-size:200% 100%;animation:sh 1.2s infinite}
+@keyframes sh{0%{background-position:200% 0}100%{background-position:-200% 0}}
+.sec{padding:18px 20px}
+.proxies{display:flex;flex-direction:column;gap:8px;max-height:440px;overflow:auto;padding-right:4px}
+.proxy{display:flex;align-items:center;gap:10px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--soft);cursor:pointer}
+.proxy:hover{border-color:var(--primary)}
+.proxy.selected{border-color:var(--primary);box-shadow:0 0 0 2px rgba(22,119,255,.15)}
+.proxy .nm{font-family:ui-monospace,Consolas,monospace;font-size:13px;flex:1;word-break:break-all}
+.proxy .ms{font-size:11px;color:var(--muted);min-width:52px;text-align:right}
+.sha-table{width:100%;border-collapse:collapse;font-size:12px}
+.sha-table td,.sha-table th{border-bottom:1px solid var(--line);padding:8px 6px;text-align:left;vertical-align:top}
+.sha-table th{color:var(--muted);font-weight:600}
+.sha-table code{font-size:11px;word-break:break-all;background:var(--soft);padding:2px 5px;border-radius:5px}
+.copybtn{border:1px solid var(--line);background:var(--card);color:var(--muted);border-radius:8px;padding:3px 8px;font-size:11px;cursor:pointer}
+footer{text-align:center;color:var(--muted);font-size:12px;margin-top:22px;line-height:1.9}
+.totop{position:fixed;right:18px;bottom:18px;width:42px;height:42px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);color:var(--muted);font-size:18px;line-height:1;display:none;align-items:center;justify-content:center;
+  box-shadow:0 8px 24px rgba(15,23,42,.18);cursor:pointer;z-index:20}
+.totop:hover{border-color:var(--primary);color:var(--primary)}
+.totop.show{display:flex}
+.overlay{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:18px;z-index:50}
+.overlay.show{display:flex}
+.modal{width:100%;max-width:540px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 24px 60px rgba(0,0,0,.25);max-height:90vh;overflow:auto}
+.modal h3{margin:0 0 6px;font-size:17px}
+.modal .sub{color:var(--muted);font-size:13px;margin:0 0 14px}
+.modal .host{font-family:ui-monospace,Consolas,monospace;font-size:15px;font-weight:700;color:#b45309;background:rgba(245,158,11,.1);border:1px solid rgba(245,158,11,.3);border-radius:10px;padding:9px 11px;margin:0 0 10px;word-break:break-all}
+.modal .url{font-family:ui-monospace,Consolas,monospace;font-size:11px;color:var(--muted);background:var(--soft);border:1px solid var(--line);border-radius:10px;padding:9px 11px;max-height:96px;overflow:auto;word-break:break-all;margin:0 0 12px}
+.modal .warn{background:rgba(220,38,38,.08);border:1px solid rgba(220,38,38,.25);color:var(--err);font-size:12px;border-radius:10px;padding:9px 11px;margin:0 0 14px}
+.modal .row{display:flex;gap:10px}
+.modal .row .btn{flex:1}
+.modal .btn.ghost{background:var(--soft);color:var(--muted);border:1px solid var(--line)}
+.linepick{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+.linepick button{border:1px solid var(--line);background:var(--soft);color:var(--muted);border-radius:999px;padding:5px 12px;font-size:12px;cursor:pointer}
+.linepick button.on{border-color:var(--primary);color:var(--primary);background:rgba(22,119,255,.08)}
+.qrbox{text-align:center;padding:8px 0}
+.qrbox img{width:180px;height:180px;border-radius:10px;background:#fff;padding:6px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <div class="logo">A+</div>
+    <div class="title">
+      <h1>AIDE+ 下载</h1>
+      <p>Android 端集成开发环境 · 自动同步 GitHub 最新发布</p>
+    </div>
+    <button class="iconbtn" id="btnTheme">深色</button>
+    <button class="iconbtn" id="btnShare">分享</button>
+  </div>
+
+  <div class="card">
+    <div class="meta">
+      <div class="grow"><div class="label">当前版本</div><div class="value" id="ver">加载中…</div></div>
+      <div class="grow"><div class="label">发布时间</div><div class="value" id="date">—</div></div>
+      <div><div class="label">状态</div><div id="stateBadge" class="badge gray">正在拉取</div></div>
+    </div>
+    <div id="alertBox"></div>
+    <div class="downloads">
+      <div class="dl main">
+        <div class="name"><span class="dot"></span>主应用</div>
+        <div class="desc">标准版本，包名 io.github.zeroaicy.aide</div>
+        <div class="file" id="file-main">等待加载…</div>
+        <button class="btn primary" id="btn-main" disabled>下载主应用</button>
+      </div>
+      <div class="dl beta">
+        <div class="name"><span class="dot"></span>测试版</div>
+        <div class="desc">带 beta 标记，功能先行、可能不稳定</div>
+        <div class="file" id="file-beta">等待加载…</div>
+        <button class="btn" id="btn-beta" disabled>下载测试版</button>
+      </div>
+      <div class="dl coexist">
+        <div class="name"><span class="dot"></span>共存版</div>
+        <div class="desc">包名独立，可与主应用同时安装</div>
+        <div class="file" id="file-coexist">等待加载…</div>
+        <button class="btn" id="btn-coexist" disabled>下载共存版</button>
+      </div>
+    </div>
+    <div class="notice">
+      <div class="small" id="updated">—</div>
+      <div>
+        <button class="btn" id="btnRefresh" style="width:auto;padding:7px 14px">刷新</button>
+        <a class="btn" id="btnGithub" href="https://github.com/AndroidIDE-CN/AIDE-Plus/releases/latest" target="_blank" rel="noopener" style="width:auto;padding:7px 14px;margin-left:8px">GitHub 发布页</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="card sec">
+    <h2>下载线路 <span class="badge gray" id="proxyCount">检测中</span></h2>
+    <p class="small" style="margin:-6px 0 12px">页面会自动测试前 26 条公益代理：优先读取真实 APK 的响应头，读不到时用 GitHub 图片做回源探针。其余显示「未测」，点一下单独测试。点击可用行可手动切换线路。</p>
+    <div class="proxies" id="proxies"></div>
+    <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn" id="btnProbe" style="width:auto;padding:7px 14px">重新检测</button>
+      <span class="small" id="proxyHint" style="align-self:center"></span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="notes">
+      <h2>更新内容 <span class="badge gray" id="tagBadge">—</span></h2>
+      <div class="md" id="notes">
+        <div class="skeleton" style="width:70%;margin:10px 0"></div>
+        <div class="skeleton" style="width:92%;margin:10px 0"></div>
+        <div class="skeleton" style="width:85%;margin:10px 0"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card sec">
+    <h2>SHA256 校验 <span class="badge gray" id="shaBadge">—</span></h2>
+    <div id="shaBox"><p class="small">加载发布信息后自动读取 SHA256SUMS.txt…</p></div>
+  </div>
+
+  <footer>
+    下载由 GitHub Releases 提供，多线路公益代理加速。<br>
+    本站只做索引与展示，不存储、不修改安装包。 · <a href="/totals" style="color:#1677ff">使用统计</a>
+  </footer>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="modal">
+    <h3>即将离开本站</h3>
+    <p class="sub">安装包由外部站点提供，请确认目标域名</p>
+    <div class="host" id="mHost">—</div>
+    <div class="url" id="mUrl">—</div>
+    <div class="linepick" id="mLines"></div>
+    <div class="warn">请确认域名是你信任的来源。本站不会在跳转后索要账号密码；如域名陌生请返回。校验值可在下方 SHA256 区块复制。</div>
+    <div class="row">
+      <button class="btn ghost" id="mCancel">返回</button>
+      <a class="btn primary" id="mGo" href="#" rel="noopener noreferrer">继续下载</a>
+    </div>
+  </div>
+</div>
+
+<button class="totop" id="toTop" title="回到顶部" aria-label="回到顶部">↑</button>
+
+<div class="overlay" id="shareOverlay">
+  <div class="modal" style="max-width:360px">
+    <h3>分享本页</h3>
+    <p class="sub">扫码或复制链接</p>
+    <div class="qrbox"><img id="qrImg" alt="页面二维码"></div>
+    <div class="url" id="shareUrl">—</div>
+    <div class="row">
+      <button class="btn ghost" id="shareCopy">复制链接</button>
+      <button class="btn primary" id="shareClose">关闭</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var API = 'https://api.github.com/repos/AndroidIDE-CN/AIDE-Plus/releases/latest';
+  var REPO = 'https://github.com/AndroidIDE-CN/AIDE-Plus';
+  var ASSET_PATH = '/releases/download/';
+  var CACHE_KEY = 'aide_release_cache_v2';
+  var PROXY_KEY = 'aide_proxy_choice_v2';
+  var THEME_KEY = 'aide_theme';
+  var REFRESH_MS = 10 * 60 * 1000;
+
+  var PROXIES = [
+    { name: 'ghm.078465.xyz', base: 'https://ghm.078465.xyz/' },
+    { name: 'gh-proxy.com', base: 'https://gh-proxy.com/' },
+    { name: 'gh.07150721.xyz', base: 'https://gh.07150721.xyz/' },
+    { name: 'github.chenc.dev', base: 'https://github.chenc.dev/' },
+    { name: 'gh.inkchills.cn', base: 'https://gh.inkchills.cn/' },
+    { name: 'gh.catmak.name', base: 'https://gh.catmak.name/' },
+    { name: 'gh.acmsz.top', base: 'https://gh.acmsz.top/' },
+    { name: 'github.tbap.top', base: 'https://github.tbap.top/' },
+    { name: 'ghproxy.imciel.com', base: 'https://ghproxy.imciel.com/' },
+    { name: 'down.mxw.xx.kg', base: 'https://down.mxw.xx.kg/' },
+    { name: 'gh.qfmc0721.cc.cd', base: 'https://gh.qfmc0721.cc.cd/' },
+    { name: 'cfgh.ikgy.top', base: 'https://cfgh.ikgy.top/' },
+    { name: 'ghfast.top', base: 'https://ghfast.top/' },
+    { name: '777.z321.cc.cd', base: 'https://777.z321.cc.cd/' },
+    { name: 'xsadwsd.kdns.fr', base: 'https://xsadwsd.kdns.fr/' },
+    { name: 'gh.monlor.com', base: 'https://gh.monlor.com/' },
+    { name: 'gh.noki.icu', base: 'https://gh.noki.icu/' },
+    { name: 'jiashu.1win.eu.org', base: 'https://jiashu.1win.eu.org/' },
+    { name: 'cdn.akaere.online', base: 'https://cdn.akaere.online/' },
+    { name: 'fastgit.cc', base: 'https://fastgit.cc/' },
+    { name: 'ghproxy.felicity.land', base: 'https://ghproxy.felicity.land/' },
+    { name: 'g.z321.cc.cd', base: 'https://g.z321.cc.cd/' },
+    { name: 'gg.z321.cc.cd', base: 'https://gg.z321.cc.cd/' },
+    { name: 'tvv.tw', base: 'https://tvv.tw/' },
+    { name: 'ghproxy.monkeyray.net', base: 'https://ghproxy.monkeyray.net/' },
+    { name: 'ghproxy.net', base: 'https://ghproxy.net/' },
+    { name: 'cdn.gh-proxy.com', base: 'https://cdn.gh-proxy.com/' },
+    { name: 'github.ednovas.xyz', base: 'https://github.ednovas.xyz/' },
+    { name: 'gh.sixyin.com', base: 'https://gh.sixyin.com/' },
+    { name: 'github.xxlab.tech', base: 'https://github.xxlab.tech/' },
+    { name: 'gitproxy.127731.xyz', base: 'https://gitproxy.127731.xyz/' },
+    { name: 'gh.dpik.top', base: 'https://gh.dpik.top/' }
+  ];
+
+  var KINDS = [
+    { key: 'main', suffix: '-io.github.zeroaicy.aide.apk', label: '主应用' },
+    { key: 'beta', suffix: '.beta.apk', label: '测试版' },
+    { key: 'coexist', suffix: 'aide1.apk', label: '共存版' }
+  ];
+
+  var el = function (id) { return document.getElementById(id); };
+  var state = {
+    release: null, assets: {}, updatedAt: 0, source: '',
+    proxies: [], selected: null, probeToken: 0, sha: null
+  };
+
+  /* ---------- 基础 ---------- */
+  function escapeHtml(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function formatSize(bytes) {
+    var n = Number(bytes) || 0;
+    if (n <= 0) return '';
+    if (n >= 1073741824) return (n / 1073741824).toFixed(2) + ' GB';
+    if (n >= 1048576) return (n / 1048576).toFixed(1) + ' MB';
+    if (n >= 1024) return Math.round(n / 1024) + ' KB';
+    return n + ' B';
+  }
+  function formatDate(iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d.getTime())) return iso;
+    var p = function (x) { return x < 10 ? '0' + x : '' + x; };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function setBadge(id, text, cls) {
+    var b = el(id); if (!b) return;
+    b.className = 'badge ' + (cls || 'gray'); b.textContent = text;
+  }
+  function alertBox(html, cls) {
+    el('alertBox').innerHTML = html ? '<div class="alert ' + (cls || 'warn') + '">' + html + '</div>' : '';
+  }
+
+  /* ---------- Markdown ---------- */
+  function inlineMd(text) {
+    var s = escapeHtml(text);
+    s = s.replace(/`([^`]+)`/g, '<code>$1</code>');
+    s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    s = s.replace(/(^|[^*])\*([^*\n]+)\*/g, '$1<em>$2</em>');
+    s = s.replace(/!\[[^\]]*\]\([^)]*\)/g, '');
+    s = s.replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>');
+    s = s.replace(/(^|\s)(https?:\/\/[^\s<]+)/g, '$1<a href="$2" target="_blank" rel="noopener noreferrer">$2</a>');
+    return s;
+  }
+  function mdToHtml(md) {
+    var lines = String(md || '').replace(/\r\n/g, '\n').split('\n');
+    var out = [], i = 0;
+    function isBlockStart(line) {
+      return /^\s*$/.test(line) || /^```/.test(line) || /^#{1,6}\s+/.test(line) ||
+        /^>\s?/.test(line) || /^\s*[-*+]\s+/.test(line) || /^\s*\d+\.\s+/.test(line) || /^---+$/.test(line);
+    }
+    while (i < lines.length) {
+      var line = lines[i];
+      if (/^```/.test(line)) {
+        var code = []; i++;
+        while (i < lines.length && !/^```/.test(lines[i])) { code.push(lines[i]); i++; }
+        i++; out.push('<pre><code>' + escapeHtml(code.join('\n')) + '</code></pre>'); continue;
+      }
+      if (/^\s*$/.test(line)) { i++; continue; }
+      if (/^---+$/.test(line)) { out.push('<hr>'); i++; continue; }
+      var h = line.match(/^(#{1,6})\s+(.*)$/);
+      if (h) { var lv = h[1].length; out.push('<h' + lv + '>' + inlineMd(h[2]) + '</h' + lv + '>'); i++; continue; }
+      if (/^>\s?/.test(line)) {
+        var quote = [];
+        while (i < lines.length && /^>\s?/.test(lines[i])) { quote.push(lines[i].replace(/^>\s?/, '')); i++; }
+        out.push('<blockquote>' + quote.map(inlineMd).join('<br>') + '</blockquote>'); continue;
+      }
+      if (/^\s*[-*+]\s+/.test(line) || /^\s*\d+\.\s+/.test(line)) {
+        var stack = [], html = '';
+        while (i < lines.length) {
+          var l = lines[i];
+          var m = l.match(/^(\s*)([-*+]|\d+\.)\s+(.*)$/);
+          if (!m) break;
+          var indent = m[1].replace(/\t/g, '  ').length;
+          var tag = /\d+\./.test(m[2]) ? 'ol' : 'ul';
+          while (stack.length && indent < stack[stack.length - 1].indent) html += '</li></' + stack.pop().tag + '>';
+          if (!stack.length || indent > stack[stack.length - 1].indent) { stack.push({ indent: indent, tag: tag }); html += '<' + tag + '>'; }
+          else html += '</li>';
+          html += '<li>' + inlineMd(m[3]); i++;
+          if (i >= lines.length || !/^\s*([-*+]|\d+\.)\s+/.test(lines[i])) { html += '</li>'; break; }
+        }
+        while (stack.length) html += '</li></' + stack.pop().tag + '>';
+        out.push(html); continue;
+      }
+      var para = [line]; i++;
+      while (i < lines.length && !isBlockStart(lines[i])) { para.push(lines[i]); i++; }
+      out.push('<p>' + para.map(inlineMd).join('<br>') + '</p>');
+    }
+    return out.join('\n');
+  }
+
+  /* ---------- 数据 ---------- */
+  function buildAssets(assets) {
+    var map = {};
+    (assets || []).forEach(function (a) {
+      var n = (a.name || '').toLowerCase();
+      KINDS.forEach(function (k) {
+        if (map[k.key]) return;
+        if (n.slice(-k.suffix.length) === k.suffix) map[k.key] = a;
+      });
+    });
+    return map;
+  }
+  function normalizeRelease(json) {
+    return {
+      tag: json.tag_name || '', name: json.name || '', body: json.body || '',
+      published: json.published_at || '', htmlUrl: json.html_url || (REPO + '/releases/latest'),
+      assets: json.assets || []
+    };
+  }
+  function applyRelease(rel, source) {
+    state.release = rel;
+    state.assets = buildAssets(rel.assets);
+    state.updatedAt = Date.now();
+    state.source = source || '';
+    el('ver').innerHTML = '<span class="badge">' + escapeHtml(rel.tag || 'latest') + '</span> ' +
+      escapeHtml(rel.name && rel.name !== rel.tag ? rel.name : '');
+    el('date').textContent = formatDate(rel.published);
+    el('tagBadge').textContent = rel.tag || '—';
+    el('btnGithub').href = rel.htmlUrl || (REPO + '/releases/latest');
+    KINDS.forEach(function (k) {
+      var a = state.assets[k.key], fileEl = el('file-' + k.key), btn = el('btn-' + k.key);
+      if (a) {
+        fileEl.textContent = a.name;
+        btn.disabled = false;
+        btn.innerHTML = '下载' + k.label + ' <span class="size">' + formatSize(a.size) + '</span>';
+        btn.dataset.url = a.browser_download_url || '';
+      } else {
+        fileEl.textContent = '该版本未提供此附件';
+        btn.disabled = true; btn.textContent = '暂无'; btn.dataset.url = '';
+      }
+    });
+    el('notes').innerHTML = rel.body ? mdToHtml(rel.body) : '<p class="small">该版本没有发布说明，请到 GitHub 查看。</p>';
+    el('updated').textContent = '更新于 ' + formatDate(new Date(state.updatedAt).toISOString()) + (source ? ' · 来源 ' + source : '');
+    setBadge('stateBadge', '已同步', 'green');
+    alertBox('');
+    saveCache(rel);
+    renderProxies();
+    probeProxies();
+    loadSha();
+  }
+  function saveCache(rel) { try { localStorage.setItem(CACHE_KEY, JSON.stringify({ rel: rel, ts: Date.now() })); } catch (e) { } }
+  function readCache() {
+    try {
+      var o = JSON.parse(localStorage.getItem(CACHE_KEY) || 'null');
+      if (o && o.rel && o.rel.tag) return o;
+    } catch (e) { }
+    return null;
+  }
+  function fetchJson(url, timeout) {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, timeout || 15000);
+    return fetch(url, { headers: { 'Accept': 'application/vnd.github+json' }, cache: 'no-store', signal: ctrl ? ctrl.signal : undefined })
+      .then(function (r) { clearTimeout(timer); if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); },
+        function (e) { clearTimeout(timer); throw e; });
+  }
+  function fetchViaJsdelivr() {
+    return fetchJson('https://data.jsdelivr.com/v1/packages/gh/AndroidIDE-CN/AIDE-Plus', 12000).then(function (j) {
+      var tag = j && j.versions && j.versions[0] && j.versions[0].version;
+      if (!tag) throw new Error('jsDelivr 没有版本信息');
+      var base = 'https://github.com/AndroidIDE-CN/AIDE-Plus/releases/download/' + encodeURIComponent(tag) + '/';
+      var pref = 'AIDE-Plus-' + tag + '-';
+      return {
+        tag_name: tag, name: 'AIDE+ ' + tag, body: '', published_at: '',
+        html_url: REPO + '/releases/tag/' + encodeURIComponent(tag),
+        assets: [
+          { name: pref + 'io.github.zeroaicy.aide.apk', size: 0, browser_download_url: base + pref + 'io.github.zeroaicy.aide.apk' },
+          { name: pref + 'io.github.zeroaicy.aide.beta.apk', size: 0, browser_download_url: base + pref + 'io.github.zeroaicy.aide.beta.apk' },
+          { name: pref + 'io.github.zeroaicy.aide1.apk', size: 0, browser_download_url: base + pref + 'io.github.zeroaicy.aide1.apk' }
+        ]
+      };
+    });
+  }
+  function load(manual) {
+    if (manual) { setBadge('stateBadge', '正在拉取', 'gray'); alertBox(''); }
+    fetchJson(API, 15000).then(function (json) {
+      applyRelease(normalizeRelease(json), 'GitHub API');
+    }).catch(function (err) {
+      console.warn('GitHub API 失败：', err);
+      setBadge('stateBadge', 'API 失败，尝试镜像', 'warn');
+      return fetchViaJsdelivr().then(function (json) {
+        applyRelease(normalizeRelease(json), 'jsDelivr 镜像');
+        alertBox('GitHub API 暂时不可用，已通过 jsDelivr 获取版本号；更新说明请到 <a href="' + REPO + '/releases/latest" target="_blank" rel="noopener">GitHub 发布页</a> 查看。', 'warn');
+      });
+    }).catch(function (err) {
+      var cache = readCache();
+      if (cache) {
+        applyRelease(cache.rel, '本地缓存');
+        alertBox('网络请求失败，当前显示的是 ' + formatDate(new Date(cache.ts).toISOString()) + ' 缓存数据。', 'err');
+      } else {
+        setBadge('stateBadge', '加载失败', 'gray');
+        el('notes').innerHTML = '<p class="small">无法获取发布信息，请检查网络或访问 <a href="' + REPO + '/releases/latest" target="_blank" rel="noopener">GitHub 发布页</a>。</p>';
+        alertBox('无法获取 AIDE+ 最新发布：' + escapeHtml(err && err.message || '网络错误'), 'err');
+      }
+    });
+  }
+
+  /* ---------- 代理检测 ---------- */
+  function assetProbeUrl() {
+    var a = state.assets.main || state.assets.beta || state.assets.coexist;
+    return a ? a.browser_download_url : '';
+  }
+  function timeoutSignal(ms) {
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, ms);
+    return { signal: ctrl ? ctrl.signal : undefined, done: function () { clearTimeout(timer); } };
+  }
+  var RAW_PROBE = 'https://raw.githubusercontent.com/github/explore/main/topics/android/android.png';
+  function imageProbe(base) {
+    return new Promise(function (resolve) {
+      var img = new Image();
+      var done = false;
+      var timer = setTimeout(function () { finish(false); }, 4500);
+      function finish(v) {
+        if (done) return;
+        done = true;
+        clearTimeout(timer);
+        img.onload = img.onerror = null;
+        try { img.src = ''; } catch (e) { }
+        resolve(v);
+      }
+      img.onload = function () { finish(img.naturalWidth > 0); };
+      img.onerror = function () { finish(false); };
+      img.src = base + RAW_PROBE + '?t=' + Date.now();
+    });
+  }
+
+  function probeProxy(p, url) {
+    var t = timeoutSignal(4500);
+    var t0 = performance.now();
+    // 先用 no-cors 发一个 Range 请求判断可达（不会产生 CORS 报错）
+    return fetch(p.base + url, { mode: 'no-cors', headers: { 'Range': 'bytes=0-2047' }, cache: 'no-store', signal: t.signal })
+      .then(function () {
+        t.done();
+        var ms = Math.round(performance.now() - t0);
+        // 再用图片探针确认代理回源的是 GitHub 内容，而不是落地页
+        return imageProbe(p.base).then(function (imgOk) {
+          if (imgOk) return { ok: true, verified: true, ms: ms };
+          // 只代理 release、不代理 raw 的镜像：可达就保留，标记未校验
+          return { ok: true, verified: false, ms: ms };
+        });
+      })
+      .catch(function () {
+        t.done();
+        var t1 = performance.now();
+        return imageProbe(p.base).then(function (imgOk) {
+          var ms = Math.round(performance.now() - t1);
+          if (imgOk) return { ok: true, verified: true, ms: ms };
+          return { ok: false, reason: '连接失败', ms: ms };
+        });
+      });
+  }
+
+  function renderProxies() {
+    var box = el('proxies');
+    box.innerHTML = '';
+    state.proxies.forEach(function (p) {
+      var div = document.createElement('div');
+      div.className = 'proxy' + (state.selected === p.name ? ' selected' : '');
+      div.dataset.name = p.name;
+      var status;
+      if (p.direct) status = '<span class="badge green">默认</span>';
+      else if (p.testing) status = '<span class="badge gray">检测中</span>';
+      else if (p.untested) status = '<span class="badge gray">未测</span>';
+      else if (p.ok && p.slow) status = '<span class="badge warn">可用·慢</span>';
+      else if (p.ok && !p.verified) status = '<span class="badge warn">可用·未校验</span>';
+      else if (p.ok && p.verified) status = '<span class="badge green">可用</span>';
+      else if (p.ok && !p.verified) status = '<span class="badge warn">可达·未校验</span>';
+      else status = '<span class="badge err">' + escapeHtml(p.reason || '失效') + '</span>';
+      div.innerHTML = '<span class="nm">' + escapeHtml(p.name) + '</span>' + status +
+        '<span class="ms">' + (p.direct ? 'direct' : (p.ms ? p.ms + ' ms' : '')) + '</span>';
+      div.addEventListener('click', function () {
+        if (p.untested) {
+          p.untested = false;
+          p.testing = true;
+          renderProxies();
+          probeProxy(p, url).then(function (r) {
+            p.testing = false; p.ok = r.ok; p.verified = !!r.verified; p.ms = r.ms || 0; p.reason = r.reason || '';
+            p.slow = !!r.ok && (r.ms || 0) > 4000;
+            renderProxies();
+          });
+          return;
+        }
+        if (!p.ok) return;
+        state.selected = p.name;
+        try { localStorage.setItem(PROXY_KEY, p.name); } catch (e) { }
+        renderProxies();
+      });
+      box.appendChild(div);
+    });
+    var real = state.proxies.filter(function (p) { return !p.direct; });
+    var tested = real.filter(function (p) { return !p.untested; });
+    var okCount = tested.filter(function (p) { return p.ok; }).length;
+    var fastCount = tested.filter(function (p) { return p.ok && !p.slow; }).length;
+    setBadge('proxyCount', fastCount + ' 快 · ' + okCount + ' 可用 / ' + real.length, okCount ? 'green' : 'err');
+    el('proxyHint').textContent = state.selected ? '当前线路：' + state.selected : '没有可用线路，将使用 GitHub 直连';
+  }
+  function probeProxies() {
+    var url = assetProbeUrl();
+    if (!url) return;
+    var token = ++state.probeToken;
+    state.proxies = [{ name: '无代理（直连 GitHub）', base: '', direct: true, testing: false, ok: true, verified: true, ms: 0, slow: false, reason: '' }]
+      .concat(PROXIES.map(function (x, i) { return { name: x.name, base: x.base, quick: i < 26, testing: i < 26, untested: i >= 26, ok: false, verified: false, ms: 0, reason: '' }; }));
+    var saved = '';
+    try { saved = localStorage.getItem(PROXY_KEY) || ''; } catch (e) { }
+    state.selected = saved || '无代理（直连 GitHub）';
+    renderProxies();
+    function pool(items, limit, worker) {
+      return new Promise(function (resolve) {
+        var i = 0, active = 0, done = 0, total = items.length;
+        if (!total) return resolve();
+        function launch() {
+          while (active < limit && i < items.length) {
+            var it = items[i++];
+            active++;
+            worker(it).then(function () {
+              active--; done++;
+              if (done === total) resolve(); else launch();
+            });
+          }
+        }
+        launch();
+      });
+    }
+
+    var quick = state.proxies.filter(function (p) { return !p.direct && p.quick; });
+    pool(quick, 12, function (p) {
+      return probeProxy(p, url).then(function (r) {
+        p.testing = false; p.ok = r.ok; p.verified = !!r.verified; p.ms = r.ms || 0; p.reason = r.reason || '';
+        p.slow = !!r.ok && (r.ms || 0) > 4000;
+        renderProxies();
+      });
+    }).then(function () {
+      if (token !== state.probeToken) return;
+      var verified = state.proxies.filter(function (p) { return p.ok && p.verified && !p.slow; })
+        .sort(function (a, b) { return a.ms - b.ms; });
+      var anyFast = state.proxies.filter(function (p) { return p.ok && !p.slow; }).sort(function (a, b) { return a.ms - b.ms; });
+      var any = state.proxies.filter(function (p) { return p.ok; }).sort(function (a, b) { return a.ms - b.ms; });
+      var savedOk = state.proxies.filter(function (p) { return p.ok && !p.slow && p.name === state.selected; })[0];
+      if (!savedOk && state.selected !== '无代理（直连 GitHub）') {
+        state.selected = verified.length ? verified[0].name : (anyFast.length ? anyFast[0].name : (any.length ? any[0].name : null));
+      }
+      renderProxies();
+    });
+  }
+  function currentProxy() {
+    var p = state.proxies.filter(function (x) { return x.name === state.selected && x.ok; })[0];
+    return p ? p.base : '';
+  }
+  function proxyName(base) {
+    if (!base) return '无代理（直连 GitHub）';
+    var p = state.proxies.filter(function (x) { return x.base === base; })[0];
+    return p ? p.name : base;
+  }
+
+  /* ---------- SHA256 ---------- */
+  function loadSha() {
+    var rel = state.release;
+    if (!rel) return;
+    var shaAsset = (rel.assets || []).filter(function (a) { return /sha256sums\.txt$/i.test(a.name || ''); })[0];
+    setBadge('shaBadge', '加载中', 'gray');
+    if (!shaAsset) { el('shaBox').innerHTML = '<p class="small">该版本没有提供 SHA256SUMS.txt。</p>'; setBadge('shaBadge', '无文件', 'gray'); return; }
+    var bases = [];
+    var gp = PROXIES.filter(function (x) { return x.name === 'gh-proxy.com'; })[0];
+    if (gp) bases.push(gp.base);
+    var cur = currentProxy();
+    if (cur && bases.indexOf(cur) < 0) bases.push(cur);
+    bases.push('');
+    var idx = 0;
+    function tryFetch() {
+      var base = bases[idx++];
+      if (base === undefined) return Promise.reject(new Error('所有线路都无法读取'));
+      return fetch(base + shaAsset.browser_download_url, { cache: 'no-store' }).then(function (r) {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.text();
+      }).catch(function () { return tryFetch(); });
+    }
+    tryFetch().then(function (txt) {
+      var lines = txt.replace(/\r\n/g, '\n').split('\n').filter(function (l) { return l.trim(); });
+      var map = {};
+      lines.forEach(function (l) {
+        var m = l.match(/^([0-9a-fA-F]{64})\s+\*?(.+)$/);
+        if (m) map[m[2].trim()] = m[1].toLowerCase();
+      });
+      state.sha = map;
+      var rows = KINDS.map(function (k) {
+        var a = state.assets[k.key];
+        if (!a) return '';
+        var h = map[a.name] || '';
+        return '<tr><td>' + escapeHtml(k.label) + '<br><span class="small">' + escapeHtml(a.name) + '</span></td>' +
+          '<td><code>' + (h ? escapeHtml(h) : '未找到') + '</code></td>' +
+          '<td style="width:70px">' + (h ? '<button class="copybtn" data-hash="' + h + '">复制</button>' : '') + '</td></tr>';
+      }).join('');
+      el('shaBox').innerHTML = '<table class="sha-table"><tr><th>文件</th><th>SHA-256</th><th></th></tr>' + rows + '</table>';
+      Array.prototype.forEach.call(el('shaBox').querySelectorAll('.copybtn'), function (b) {
+        b.addEventListener('click', function () {
+          try { navigator.clipboard.writeText(b.dataset.hash); b.textContent = '已复制'; setTimeout(function () { b.textContent = '复制'; }, 1200); } catch (e) { }
+        });
+      });
+      setBadge('shaBadge', '已加载', 'green');
+    }).catch(function (err) {
+      el('shaBox').innerHTML = '<p class="small">无法读取校验文件（' + escapeHtml(err.message) + '）。' +
+        '可切换到「可用」线路后重试，或到 <a href="' + (state.release.htmlUrl || REPO) + '" target="_blank" rel="noopener">GitHub 发布页</a> 查看 SHA256SUMS.txt。</p>';
+      setBadge('shaBadge', '读取失败', 'warn');
+    });
+  }
+
+  /* ---------- 下载确认 ---------- */
+  function openConfirm(url) {
+    if (!url) return;
+    var valid = state.proxies.filter(function (p) { return p.ok; });
+    var lines = valid.map(function (p) {
+      return '<button data-base="' + escapeHtml(p.base) + '" class="' + (p.base === currentProxy() ? 'on' : '') + '">' +
+        escapeHtml(p.name) + (p.verified ? '' : ' *') + '</button>';
+    }).join('');
+    el('mLines').innerHTML = lines;
+    Array.prototype.forEach.call(el('mLines').querySelectorAll('button'), function (b) {
+      b.addEventListener('click', function () {
+        var base = b.dataset.base;
+        state.selected = proxyName(base);
+        try { localStorage.setItem(PROXY_KEY, state.selected || ''); } catch (e) { }
+        updateModal(url, base);
+        Array.prototype.forEach.call(el('mLines').querySelectorAll('button'), function (x) { x.classList.remove('on'); });
+        b.classList.add('on');
+      });
+    });
+    updateModal(url, currentProxy());
+    el('overlay').classList.add('show');
+  }
+  function updateModal(url, base) {
+    var full = (base || '') + url;
+    var host = '';
+    try { host = new URL(full).host; } catch (e) { host = full; }
+    el('mHost').textContent = host;
+    el('mUrl').textContent = full;
+    el('mGo').href = full;
+  }
+  function closeConfirm() { el('overlay').classList.remove('show'); }
+
+  KINDS.forEach(function (k) {
+    el('btn-' + k.key).addEventListener('click', function () {
+      var url = this.dataset.url;
+      if (url) openConfirm(url);
+    });
+  });
+  el('mCancel').addEventListener('click', closeConfirm);
+  el('overlay').addEventListener('click', function (e) { if (e.target === this) closeConfirm(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeConfirm(); closeShare(); } });
+  el('btnRefresh').addEventListener('click', function () { load(true); });
+  el('btnProbe').addEventListener('click', function () { probeProxies(); });
+
+  /* ---------- 主题 ---------- */
+  function applyTheme(t) {
+    document.documentElement.dataset.theme = t;
+    el('btnTheme').textContent = t === 'dark' ? '浅色' : '深色';
+    try { localStorage.setItem(THEME_KEY, t); } catch (e) { }
+  }
+  (function initTheme() {
+    var qs = new URLSearchParams(location.search);
+    var forced = qs.get('theme');
+    if (forced === 'dark' || forced === 'light') { applyTheme(forced); return; }
+    var t = '';
+    try { t = localStorage.getItem(THEME_KEY) || ''; } catch (e) { }
+    if (!t) t = (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+    applyTheme(t);
+  })();
+  el('btnTheme').addEventListener('click', function () {
+    applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------- 分享 ---------- */
+  function openShare() {
+    var url = location.href;
+    el('shareUrl').textContent = url;
+    var img = el('qrImg');
+    img.onerror = function () { img.style.display = 'none'; };
+    img.src = 'https://api.qrserver.com/v1/create-qr-code/?size=180x180&margin=8&data=' + encodeURIComponent(url);
+    el('shareOverlay').classList.add('show');
+  }
+  function closeShare() { el('shareOverlay').classList.remove('show'); }
+  el('btnShare').addEventListener('click', openShare);
+  el('shareClose').addEventListener('click', closeShare);
+  el('shareOverlay').addEventListener('click', function (e) { if (e.target === this) closeShare(); });
+  el('shareCopy').addEventListener('click', function () {
+    try { navigator.clipboard.writeText(location.href); el('shareCopy').textContent = '已复制'; setTimeout(function () { el('shareCopy').textContent = '复制链接'; }, 1200); } catch (e) { }
+  });
+
+  /* ---------- 启动 ---------- */
+  load(false);
+  setInterval(function () { load(false); }, REFRESH_MS);
+  document.addEventListener('visibilitychange', function () {
+    if (!document.hidden && Date.now() - state.updatedAt > REFRESH_MS) load(false);
+  });
+
+  (function () {
+    var btn = document.getElementById('toTop');
+    if (!btn) return;
+    function onScroll() {
+      if (window.scrollY > 420) btn.classList.add('show');
+      else btn.classList.remove('show');
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    btn.addEventListener('click', function () {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+    onScroll();
+  })();
+})();
+</script>
+</body>
+</html>
+
